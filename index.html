@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEATphx — Designed by Mario Garcia</title>
+  <meta name="description" content="BEATphx is a browser-based real-time beat pad and loop sequencer with mic sampling, effects, BPM control, and MP3 export." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=UnifrakturCook:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="bg-art">
+    <div class="wall-tag wall-tag-a">PHX</div>
+    <div class="wall-tag wall-tag-b">BPM</div>
+    <div class="wall-tag wall-tag-c">808</div>
+    <div class="wall-tag wall-tag-d">DJ</div>
+  </div>
+
+  <div class="landing active" id="landingScreen">
+    <div class="landing-inner">
+      <p class="credit">Designed by Mario Garcia</p>
+      <h1 class="logo">BEATphx</h1>
+      <div class="logo-glow"></div>
+      <p class="tagline">Real-time browser beatmaking with live looping, hip-hop banks, mic sampling, and downloadable MP3 export.</p>
+      <div class="landing-actions">
+        <button class="primary-btn" id="openInfoBtn">Get to work</button>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="pixel dj">
+        <div class="label">DJ</div>
+      </div>
+      <div class="pixel breaker">
+        <div class="label">B-BOY</div>
+      </div>
+      <div class="pixel writer">
+        <div class="label">WRITER</div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal info-modal" id="infoModal">
+    <div class="modal-card">
+      <button class="icon-btn close-modal" id="closeInfoBtn" aria-label="Close">×</button>
+      <h2>How to use BEATphx</h2>
+      <div class="rules">
+        <p><strong>1.</strong> Tap a pad to hear the current bank’s sounds.</p>
+        <p><strong>2.</strong> Turn on <em>Live Record</em> to capture your taps directly into the 16-step loop.</p>
+        <p><strong>3.</strong> Change banks to swap all six pads between drums, bass, chords, and synth textures.</p>
+        <p><strong>4.</strong> Use the selected pad controls to tune pitch, volume, pan, and filter.</p>
+        <p><strong>5.</strong> Use master effects for delay, reverb, swing, and tempo.</p>
+        <p><strong>6.</strong> Turn on the mic, record a short vocal or sound, then assign it to any pad.</p>
+        <p><strong>7.</strong> Export the loop when you’re ready. The browser will download an MP3 file to your device.</p>
+      </div>
+      <button class="primary-btn wide" id="launchBtn">Launch BEATphx</button>
+    </div>
+  </dialog>
+
+  <main class="app-shell hidden" id="appShell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">BEATphx</p>
+        <h2 class="app-title">Street lab sequencer</h2>
+      </div>
+      <div class="transport">
+        <button class="primary-btn small" id="playBtn">Play</button>
+        <button class="secondary-btn small" id="stopBtn">Stop</button>
+        <button class="secondary-btn small" id="clearBtn">Clear loop</button>
+        <button class="secondary-btn small" id="exportBtn">Export MP3</button>
+      </div>
+    </header>
+
+    <section class="control-grid">
+      <div class="panel status-panel">
+        <div class="status-row">
+          <div>
+            <span class="mini-label">Current bank</span>
+            <div class="bank-title" id="bankName">Bank 1 — Boom Bap Kit</div>
+          </div>
+          <div>
+            <span class="mini-label">Selected pad</span>
+            <div class="bank-title" id="selectedPadName">Pad 1</div>
+          </div>
+        </div>
+
+        <div class="bank-list" id="bankList"></div>
+
+        <div class="global-controls">
+          <label>
+            <span>BPM <strong id="bpmValue">92</strong></span>
+            <input type="range" min="60" max="150" step="1" value="92" id="bpmSlider">
+          </label>
+          <label>
+            <span>Swing <strong id="swingValue">0%</strong></span>
+            <input type="range" min="0" max="40" step="1" value="0" id="swingSlider">
+          </label>
+          <label>
+            <span>Master filter <strong id="masterFilterValue">100%</strong></span>
+            <input type="range" min="20" max="100" step="1" value="100" id="masterFilterSlider">
+          </label>
+        </div>
+      </div>
+
+      <div class="panel effects-panel">
+        <h3>Master effects</h3>
+        <div class="effects-grid">
+          <label>
+            <span>Delay <strong id="delayValue">20%</strong></span>
+            <input type="range" min="0" max="80" step="1" value="20" id="delaySlider">
+          </label>
+          <label>
+            <span>Reverb <strong id="reverbValue">18%</strong></span>
+            <input type="range" min="0" max="80" step="1" value="18" id="reverbSlider">
+          </label>
+          <label>
+            <span>Master volume <strong id="volumeValue">85%</strong></span>
+            <input type="range" min="0" max="100" step="1" value="85" id="volumeSlider">
+          </label>
+          <label>
+            <span>Step accent <strong id="accentValue">15%</strong></span>
+            <input type="range" min="0" max="50" step="1" value="15" id="accentSlider">
+          </label>
+        </div>
+      </div>
+
+      <div class="panel mic-panel">
+        <h3>Mic sampler</h3>
+        <div class="mic-actions">
+          <button class="secondary-btn" id="micArmBtn">Mic Off</button>
+          <button class="secondary-btn" id="micRecordBtn" disabled>Record sample</button>
+          <button class="secondary-btn" id="assignMicBtn" disabled>Load to selected pad</button>
+        </div>
+        <p class="helper">Use HTTPS or GitHub Pages so microphone access works on mobile browsers.</p>
+        <div class="meter-wrap">
+          <div class="meter" id="micMeter"></div>
+        </div>
+        <p class="helper" id="micStatus">No mic sample recorded yet.</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel pads-panel">
+        <div class="section-head">
+          <h3>Six pads</h3>
+          <div class="live-toggle">
+            <span>Live record</span>
+            <button id="liveRecordBtn" class="toggle-btn">Off</button>
+          </div>
+        </div>
+        <div class="pads" id="pads"></div>
+      </div>
+
+      <div class="panel editor-panel">
+        <h3>Selected pad controls</h3>
+        <div class="selected-card">
+          <div class="selected-display">
+            <div class="selected-id" id="selectedPadId">P1</div>
+            <div>
+              <div class="selected-name" id="selectedSoundName">Kick / Mic Slot</div>
+              <div class="helper">Tap any pad to target it for pitch and tone edits.</div>
+            </div>
+          </div>
+          <div class="effects-grid">
+            <label>
+              <span>Pitch <strong id="pitchValue">0 st</strong></span>
+              <input type="range" min="-12" max="12" step="1" value="0" id="pitchSlider">
+            </label>
+            <label>
+              <span>Pad volume <strong id="padVolumeValue">100%</strong></span>
+              <input type="range" min="0" max="120" step="1" value="100" id="padVolumeSlider">
+            </label>
+            <label>
+              <span>Pan <strong id="panValue">0</strong></span>
+              <input type="range" min="-100" max="100" step="1" value="0" id="panSlider">
+            </label>
+            <label>
+              <span>Tone filter <strong id="padFilterValue">100%</strong></span>
+              <input type="range" min="20" max="100" step="1" value="100" id="padFilterSlider">
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel sequencer-panel">
+      <div class="section-head">
+        <h3>16-step loop grid</h3>
+        <div class="legend">Tap cells to program the loop. Yellow = current step.</div>
+      </div>
+      <div class="step-header" id="stepHeader"></div>
+      <div class="seq-grid" id="sequencerGrid"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Browser-based beat lab • Hip-hop inspired banks • MP3 export</span>
+      <span id="statusText">Ready.</span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
